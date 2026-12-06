@@ -30,3 +30,4 @@ fun Array<Char>.distanceFromTo(from: Char, to: Char): Int {
     val distance = (to - origin).mod(6)
     return if (distance == 0) 6 else distance
 }
+
