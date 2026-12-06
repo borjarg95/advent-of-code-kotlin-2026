@@ -184,11 +184,11 @@ fun main() {
     val input = readInput("Day03")
 
     measureNanoTime {
-        part1(input, BranchAndPruneSquareCounter)
+        part1(input, BranchAndPruneSquareCounter).also { println("part1: $it") }
     }.let { println("Part1: Executed ${BranchAndPruneSquareCounter.javaClass} in: ${Duration.ofNanos(it).toMillis()}ms") }
 
     measureNanoTime {
-        part1(input, BruteForceSquareCounter)
+        part1(input, BruteForceSquareCounter).also { println("part1: $it") }
     }.let { println("Part1: executed ${BruteForceSquareCounter.javaClass} in: ${Duration.ofNanos(it).toMillis()}ms") }
 
     part2(input)
