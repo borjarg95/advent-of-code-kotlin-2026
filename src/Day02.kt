@@ -1,5 +1,3 @@
-import java.awt.Color.orange
-import java.awt.Color.red
 
 private const val RED = 'r'
 private const val ORANGE = 'o'
@@ -21,11 +19,11 @@ fun main() {
     fun part1(input: List<String>): Int {
         val sequence = sequence(input)
 
-        return sequence.zipWithNext { a, b -> distanceFromTo(from = a, to = b) }.sum()
+        return sequence.zipWithNext { a, b -> ORDERED_WAYPOINTS.distanceFromTo(from = a, to = b) }.sum()
     }
     fun part2(input: List<String>): Int {
         val rearranged = input.first().toList()
-            .sortedByDescending { distanceFromTo(from = RED, to = it) }
+            .sortedByDescending { ORDERED_WAYPOINTS.distanceFromTo(from = RED, to = it) }
             .joinToString("")
         return part1(listOf(rearranged))
     }
@@ -45,10 +43,3 @@ fun main() {
 }
 
 private fun sequence(input: List<String>): String = (RED + input.first())
-
-private fun distanceFromTo(from: Char, to: Char): Int {
-    val origin = ORDERED_WAYPOINTS.indexOf(from)
-    val to = ORDERED_WAYPOINTS.indexOf(to)
-    val distance = (to - origin).mod(6)
-    return if (distance == 0) 6 else distance
-}
