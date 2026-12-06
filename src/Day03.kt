@@ -1,4 +1,6 @@
+import java.time.Duration
 import kotlin.math.min
+import kotlin.system.measureNanoTime
 
 
 fun interface SquareCounter {
@@ -31,6 +33,39 @@ object BruteForceSquareCounter: SquareCounter {
     }
 }
 
+object BranchAndPruneSquareCounter: SquareCounter {
+    override fun count(forest: Forest): Int {
+        var count = 0
+        val maxTopY = forest.forestHeight - 2
+        val maxLeftX = forest.forestWidth - 2
+
+        for (y in 0..maxTopY) {
+            val remainingRows = (forest.forestHeight - 1) - y
+
+            for (x1 in 0..maxLeftX) {
+                if (!forest.isTree(x1, y)) continue
+
+                val remainingCols = (forest.forestWidth - 1) - x1
+                val maxD = min(remainingRows, remainingCols)
+
+                for (d in 1..maxD) {
+                    val x2 = x1 + d
+                    val y2 = y + d
+
+                    if (
+                        forest.isTree(x2, y) &&
+                        forest.isTree(x1, y2) &&
+                        forest.isTree(x2, y2)
+                    ) {
+                        count++
+                    }
+                }
+            }
+        }
+        return count
+    }
+
+}
 /**
  * Finds all axis-aligned and rotated squares with trees at all 4 corners
  * Geometric principle: 90° 2D rotation of displacement vector (dx, dy) -> (-dy, dx)
@@ -69,11 +104,9 @@ fun main() {
     /**
      * Count the number of times that four trees occur exactly at the four corners of a grid-aligned square
      */
-    fun part1(input: List<String>): Int {
+    fun part1(input: List<String>, strategy: SquareCounter): Int {
         val forest = Forest(input)
-
-        val result = BruteForceSquareCounter.count(forest).also { println("part1: $it") }
-        return result
+        return strategy.count(forest)
     }
 
     /**
@@ -82,7 +115,7 @@ fun main() {
     fun part2(input: List<String>): Int {
         val forest = Forest(input)
 
-        val result = RotatedSquareCounter.count(forest).also { println("part1: $it") }
+        val result = RotatedSquareCounter.count(forest).also { println("part2: $it") }
         return result
     }
 
@@ -91,37 +124,74 @@ fun main() {
                 .....
                 .....
                 .....
-                #...#""")) == 1)
+                #...#"""), BruteForceSquareCounter) == 1)
     check(part1(mapLines("""
                 .#..#
                 .....
                 .....
                 .#..#
-                .....""")) == 1)
+                ....."""), BruteForceSquareCounter) == 1)
     check(part1(mapLines("""
                 .....
                 .....
                 .##..
                 .##..
-                .....""")) == 1)
+                ....."""), BruteForceSquareCounter) == 1)
     check(part1(mapLines("""
                 #.###
                 .##.#
                 ##.##
                 .#.#.
-                .##.#""")) == 1)
-
+                .##.#"""), BruteForceSquareCounter) == 1)
     check(part1(mapLines("""
                 #.#.#
                 .....
                 #.#.#
                 .....
-                #.#.#""")) == 5)
+                #.#.#"""), BruteForceSquareCounter) == 5)
+    check(part1(mapLines("""
+                #...#
+                .....
+                .....
+                .....
+                #...#"""), BranchAndPruneSquareCounter) == 1)
+    check(part1(mapLines("""
+                .#..#
+                .....
+                .....
+                .#..#
+                ....."""), BranchAndPruneSquareCounter) == 1)
+    check(part1(mapLines("""
+                .....
+                .....
+                .##..
+                .##..
+                ....."""), BranchAndPruneSquareCounter) == 1)
+    check(part1(mapLines("""
+                #.###
+                .##.#
+                ##.##
+                .#.#.
+                .##.#"""), BranchAndPruneSquareCounter) == 1)
+    check(part1(mapLines("""
+                #.#.#
+                .....
+                #.#.#
+                .....
+                #.#.#"""), BranchAndPruneSquareCounter) == 5)
 
 
     val input = readInput("Day03")
-    part1(input).println()
-    part2(input).println()
+
+    measureNanoTime {
+        part1(input, BranchAndPruneSquareCounter)
+    }.let { println("Part1: Executed ${BranchAndPruneSquareCounter.javaClass} in: ${Duration.ofNanos(it).toMillis()}ms") }
+
+    measureNanoTime {
+        part1(input, BruteForceSquareCounter)
+    }.let { println("Part1: executed ${BruteForceSquareCounter.javaClass} in: ${Duration.ofNanos(it).toMillis()}ms") }
+
+    part2(input)
 
 }
 

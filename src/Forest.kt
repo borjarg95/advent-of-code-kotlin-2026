@@ -30,7 +30,7 @@ data class Forest(
                 isTree(x, y + squareIncrement) &&
                 isTree(x + squareIncrement, y + squareIncrement)
     }
-    private fun isTree(x: Int, y: Int): Boolean = getValue(x, y) == TREE
+    fun isTree(x: Int, y: Int): Boolean = getValue(x, y) == TREE
     fun isTree(point: Point): Boolean = isTree(point.x, point.y)
 
 }
