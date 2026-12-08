@@ -24,7 +24,7 @@ fun List<String>.groupCountingEqual(): Map<Int, Int> {
     return this.map { it.toInt() }.groupingBy { it }.eachCount()
 }
 
-fun Array<Char>.distanceFromTo(from: Char, to: Char): Int {
+fun CharArray.distanceFromTo(from: Char, to: Char): Int {
     val origin = this.indexOf(from)
     val to = this.indexOf(to)
     val distance = (to - origin).mod(6)

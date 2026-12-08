@@ -5,7 +5,7 @@ private const val YELLOW = 'y'
 private const val GREEN = 'g'
 private const val BLUE = 'b'
 private const val VIOLET = 'v'
-private val ORDERED_WAYPOINTS = arrayOf(RED, ORANGE, YELLOW, GREEN, BLUE, VIOLET)
+private val ORDERED_WAYPOINTS = arrayOf(RED, ORANGE, YELLOW, GREEN, BLUE, VIOLET).toCharArray()
 fun main() {
 
     /**
