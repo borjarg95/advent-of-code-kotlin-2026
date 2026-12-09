@@ -41,11 +41,12 @@ private sealed interface Button {
 }
 fun main() {
 
-    fun part1(input: List<String>): Int = input.first().decodeButtons().let { sumReachable(it)}
+    fun part1(input: List<String>): Int = input.first().decodeButtons().let { sumReachable(it, maxPresses = 3)}
 
-    fun part2(input: List<String>): Int = 0
+    fun part2(input: List<String>): Int = input.first().decodeButtons().let { sumReachable(it, upperLimit = 9999)}
 
     check(part1(listOf("[9] [*9] [/2] [1->9] [oct] [bksp]")) == 4268)
+    check(part2(listOf("[9] [*9] [/2] [1->9] [oct] [bksp]")) == 35332647)
 
     val input = readInput("Day05")
 
@@ -54,22 +55,30 @@ fun main() {
 
 }
 
-private fun sumReachable(buttons: List<Button>, times: Int = 3): Int {
-    val allReachable = mutableSetOf(0)
-    var statesAtCurrentPress: Set<Int> = setOf(0)
+private fun sumReachable(
+    buttons: List<Button>,
+    maxPresses: Int = Int.MAX_VALUE,
+    upperLimit: Int = Int.MAX_VALUE
+): Int {
+    val visited = mutableSetOf(0)
+    var currentScreens: Set<Int> = setOf(0)
+    var presses = 0
 
-    repeat(times) {
-        val statesAtNextPress = mutableSetOf<Int>()
-        for (screen in statesAtCurrentPress) {
-            buttons.forEach { button ->
-                statesAtNextPress.add(button.apply(current = screen))
+    while (currentScreens.isNotEmpty() && presses < maxPresses) {
+        val nextScreens = mutableSetOf<Int>()
+        for (screen in currentScreens) {
+            for (button in buttons) {
+                val nextResult = button.apply(screen)
+                if (nextResult in 0..upperLimit && visited.add(nextResult)) {
+                    nextScreens.add(nextResult)
+                }
             }
         }
-        allReachable.addAll(statesAtNextPress)
-        statesAtCurrentPress = statesAtNextPress
+        currentScreens = nextScreens
+        presses++
     }
 
-    return allReachable.sum()
+    return visited.sum()
 }
 
 private fun String.decodeButtons() : List<Button> {
